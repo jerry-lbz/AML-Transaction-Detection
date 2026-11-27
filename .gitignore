@@ -1,0 +1,11 @@
+# Virtual environment
+.venv/
+
+# Raw dataset
+data/
+
+# Group presentation materials
+presentation/
+
+# Python cache
+__pycache__/
