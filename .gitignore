@@ -9,3 +9,6 @@ presentation/
 
 # Python cache
 __pycache__/
+
+# Trained model files
+models/
