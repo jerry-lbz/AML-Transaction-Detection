@@ -111,23 +111,91 @@ The processed data will be saved in `data/processed/`.
 
 The raw and processed datasets are excluded from the GitHub repository.
 
-## 7. Project Progress
+## 7. Baseline Random Forest
+
+A Random Forest classifier was trained as the baseline model for anti-money laundering detection.
+
+### Model Configuration
+
+| Hyperparameter | Value |
+|---|---:|
+| Number of Estimators | 50 |
+| Maximum Depth | 15 |
+| Random State | 42 |
+| Parallel Workers | 8 |
+| Class Weight | None |
+| Classification Threshold | 0.5 |
+
+### Validation Results
+
+| Metric | Value |
+|---|---:|
+| Accuracy | 0.999002 |
+| Precision | 0.000000 |
+| Recall | 0.000000 |
+| F1-score | 0.000000 |
+| ROC-AUC | 0.908897 |
+| Average Precision | 0.046773 |
+| Training Time | 67.46 seconds |
+
+### Confusion Matrix
+
+| Actual / Predicted | Normal | Laundering |
+|---|---:|---:|
+| Normal | 760,830 | 0 |
+| Laundering | 760 | 0 |
+
+### Feature Importance
+
+![Baseline Feature Importance](result/baseline_feature_importance.png)
+
+### Key Findings
+
+- The baseline model achieved high accuracy but failed to identify laundering transactions at the default classification threshold.
+- The ROC-AUC of 0.908897 indicates good ranking ability.
+- The Average Precision is approximately 46.9 times the random-ranking reference level.
+- Amount Paid and Amount Received account for approximately 77.31% of total feature importance.
+- The four most important features account for approximately 95.09% of total feature importance.
+- Class imbalance handling and threshold adjustment will be investigated to improve detection performance.
+- Impurity-based feature importance does not establish causal relationships.
+
+### Usage
+
+Run the baseline model after completing data preprocessing:
+
+```bash
+python "source code/baseline_rf.py"
+```
+
+The trained model is saved locally in `models/baseline_rf.joblib` and automatically loaded in subsequent runs.
+
+If the training data or model hyperparameters are changed, the saved model must be replaced or removed before retraining.
+
+### Output Files
+
+- `result/baseline_metrics.csv`
+- `result/baseline_feature_importance.png`
+- `models/baseline_rf.joblib`
+
+The trained model files are excluded from the GitHub repository.
+
+## 8. Project Progress
 
 - [x] Dataset Acquisition
 - [x] Exploratory Data Analysis
 - [x] Data Preprocessing
-- [ ] Baseline Random Forest Model
+- [x] Baseline Random Forest Model
 - [ ] Feature Engineering and Model Improvement
 - [ ] Gradient Boosting Model
 - [ ] Model Evaluation and Comparison
 
-## 8. Future Work
+## 9. Future Work
 
 - Currency conversion as a feature engineering method
 - Class imbalance handling
 - Hyperparameter tuning
 - Model performance comparison
 
-## 9. Project Status
+## 10. Project Status
 
 In Progress
