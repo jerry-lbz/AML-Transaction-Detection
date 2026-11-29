@@ -179,23 +179,159 @@ If the training data or model hyperparameters are changed, the saved model must 
 
 The trained model files are excluded from the GitHub repository.
 
-## 8. Project Progress
+## 8. Model Improvement
+
+Two optimization strategies were investigated to address the extreme class imbalance:
+
+- Classification threshold optimization
+- Class weighting
+
+Four experimental configurations were evaluated using the same Random Forest architecture.
+
+| Model | Class Weight | Threshold |
+|---|---|---:|
+| Baseline RF | None | 0.5 |
+| Threshold RF | None | 0.032536 |
+| Weighted RF | balanced | 0.5 |
+| Weighted + Threshold RF | balanced | 0.961931 |
+
+The optimized thresholds were selected by maximizing the F1-score on the validation set.
+
+### Threshold Optimization
+
+![Threshold Optimization](result/threshold_optimization.png)
+
+### Validation Results
+
+| Model | Precision | Recall | F1-score | ROC-AUC | AP |
+|---|---:|---:|---:|---:|---:|
+| Baseline RF | 0 | 0 | 0 | 0.908897 | 0.046773 |
+| Threshold RF | 0.096076 | 0.186842 | 0.126899 | 0.908897 | 0.046773 |
+| Weighted RF | 0.012003 | 0.819737 | 0.023659 | 0.910896 | 0.049819 |
+| Weighted + Threshold RF | 0.137255 | 0.128947 | 0.132972 | 0.910896 | 0.049819 |
+
+### Model Comparison
+
+![Model Comparison](result/model_comparison.png)
+
+### ROC Curve
+
+![ROC Curve](result/roc_comparison.png)
+
+### Precision-Recall Curve
+
+![Precision-Recall Curve](result/pr_comparison.png)
+
+The Weighted + Threshold Random Forest was selected as the final model based on the highest validation F1-score.
+
+## 9. Final Test Set Evaluation
+
+All four experimental configurations were evaluated on an independent chronological test set without further model or threshold tuning.
+
+The test set contains 762,099 transactions, including 1,561 laundering transactions.
+
+### Test Results
+
+| Model | Accuracy | Precision | Recall | F1-score | ROC-AUC | AP |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline RF | 0.997952 | 0 | 0 | 0 | 0.946916 | 0.117346 |
+| Threshold RF | 0.996226 | 0.180670 | 0.238309 | 0.205525 | 0.946916 | 0.117346 |
+| Weighted RF | 0.917582 | 0.021918 | 0.899423 | 0.042792 | 0.945873 | 0.115335 |
+| Weighted + Threshold RF | 0.997289 | 0.252693 | 0.165279 | 0.199845 | 0.945873 | 0.115335 |
+
+### Detection Results
+
+| Model | True Positives | False Positives | False Negatives |
+|---|---:|---:|---:|
+| Baseline RF | 0 | 0 | 1,561 |
+| Threshold RF | 372 | 1,687 | 1,189 |
+| Weighted RF | 1,404 | 62,654 | 157 |
+| Weighted + Threshold RF | 258 | 763 | 1,303 |
+
+### Test Performance Comparison
+
+![Final Test Comparison](result/final_test_comparison.png)
+
+Although Threshold RF achieved the highest test F1-score, the final selected model remains Weighted + Threshold RF because model selection was performed exclusively on the validation set.
+
+## 10. Research Conclusions
+
+### Experimental Findings
+
+- High accuracy does not necessarily indicate effective detection in highly imbalanced datasets.
+- Threshold optimization improves classification performance without model retraining.
+- Class weighting significantly improves recall but introduces substantial false positives.
+- Combining class weighting with threshold optimization improves precision and reduces false alarms compared with class weighting alone.
+
+### Model Selection
+
+- Final selected model: Weighted + Threshold Random Forest, based on validation F1-score.
+- Highest test F1-score: Threshold Random Forest.
+- Highest test recall: Weighted Random Forest.
+- Highest test precision: Weighted + Threshold Random Forest.
+
+### Practical Implications
+
+From a banking risk-management perspective, missing laundering transactions may have more serious consequences than investigating false alarms.
+
+The Weighted Random Forest detected 89.94% of laundering transactions on the test set. Therefore, it may be preferable for initial risk screening when minimizing missed detections is the primary objective and sufficient investigation resources are available.
+
+However, model selection should consider investigation costs, operational constraints, and the consequences of false positives and false negatives.
+
+### Limitations
+
+- The experiments use synthetic financial transaction data.
+- The model relies primarily on individual transaction features.
+- Customer behavior and transaction network relationships are not incorporated.
+- Real-world investigation costs and operational constraints are not evaluated.
+- None of the four configurations demonstrates sufficient evidence for standalone real-world AML deployment.
+
+Machine learning should be considered a potential supplementary risk-screening tool rather than a replacement for existing AML systems.
+
+## 11. Reproduction
+
+After downloading the dataset and installing the dependencies, run the following scripts from the project root in order:
+
+```bash
+python "source code/preprocessing_v2.py"
+python "source code/baseline_rf.py"
+python "source code/threshold_rf.py"
+python "source code/weighted_rf.py"
+python "source code/model_comparison.py"
+python "source code/final_evaluation.py"
+```
+
+Trained models are stored locally in `models/`.
+
+Evaluation results and visualization figures are stored in `result/`.
+
+Raw datasets, processed datasets, and trained models are excluded from the GitHub repository.
+
+## 12. Project Progress
 
 - [x] Dataset Acquisition
 - [x] Exploratory Data Analysis
 - [x] Data Preprocessing
 - [x] Baseline Random Forest Model
-- [ ] Feature Engineering and Model Improvement
-- [ ] Gradient Boosting Model
-- [ ] Model Evaluation and Comparison
+- [x] Threshold Optimization
+- [x] Class Weight Optimization
+- [x] Combined Optimization
+- [x] Model Evaluation and Comparison
+- [x] Independent Test Set Evaluation
+- [ ] Final Presentation
 
-## 9. Future Work
+## 13. Future Work
 
-- Currency conversion as a feature engineering method
-- Class imbalance handling
+- Gradient Boosting model comparison
+- Currency conversion and additional feature engineering
 - Hyperparameter tuning
-- Model performance comparison
+- Customer behavioral analysis
+- Transaction network analysis
+- Cost-sensitive model evaluation
+- Validation using real-world financial data
 
-## 10. Project Status
+## 14. Project Status
 
-In Progress
+Core implementation and experimental evaluation completed.
+
+Final presentation in preparation.
